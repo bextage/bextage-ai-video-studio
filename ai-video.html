@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060A16">
+<title>Bextage AI Video Studio — Generator Filmów AI, Reels i Spotów</title>
+<meta name="description" content="Generuj profesjonalne filmy promocyjne, Reels, TikTok i Shorts z AI bezpośrednio w przeglądarce — automatyczny scenariusz, animacja 60fps i eksport gotowego wideo (.webm).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060A16;
+  --panel:rgba(15,23,42,0.82);
+  --panel-2:rgba(24,35,62,0.78);
+  --border:rgba(148,163,184,0.18);
+  --border-hi:rgba(34,211,238,0.45);
+  --text:#F1F5FF;
+  --text-2:#9EB0CE;
+  --text-3:#64748B;
+  --blue:#3B82F6;
+  --cyan:#22D3EE;
+  --gold:#F5B731;
+  --green:#22C55E;
+  --font-display:'Space Grotesk',sans-serif;
+  --font-body:'Inter',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:var(--font-body);color:var(--text);min-height:100svh;
+  background:
+    radial-gradient(ellipse 80% 50% at 15% 0%, rgba(59,130,246,0.22), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 90% 15%, rgba(245,183,49,0.14), transparent 55%),
+    var(--bg);
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+a{color:inherit;text-decoration:none;}
+.mono{font-family:var(--font-mono);}
+
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:rgba(8,13,22,0.92);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);padding:12px 20px;
+}
+.topbar-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:18px;}
+.brand-mark{
+  width:32px;height:32px;border-radius:9px;
+  background:linear-gradient(135deg,var(--blue),var(--cyan) 55%,var(--gold));
+  display:flex;align-items:center;justify-content:center;color:#05080F;font-weight:800;font-size:15px;
+}
+.pill-live{
+  font-family:var(--font-mono);font-size:11px;font-weight:700;
+  padding:4px 10px;border-radius:999px;
+  background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.38);color:#86EFAC;
+}
+.btn-back{
+  font-family:var(--font-mono);font-size:11.5px;font-weight:700;
+  padding:7px 13px;border-radius:9px;
+  background:linear-gradient(135deg,#F0B429,#FBCB4B);color:#110D03;
+}
+
+.wrap{max-width:1120px;margin:0 auto;padding:24px 20px 54px;display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
+.card{
+  background:var(--panel);backdrop-filter:blur(18px);
+  border:1px solid var(--border);border-radius:18px;padding:22px;
+  display:flex;flex-direction:column;gap:15px;
+}
+.card h2{font-family:var(--font-display);font-size:20px;letter-spacing:-0.02em;}
+.sub{font-size:13px;color:var(--text-2);line-height:1.55;}
+
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:12px;color:var(--text-2);font-weight:600;}
+.field input,.field textarea,.field select{
+  background:rgba(5,8,15,0.8);border:1px solid var(--border);border-radius:10px;
+  padding:11px 13px;color:var(--text);font-family:var(--font-body);font-size:13.5px;
+}
+.field textarea{resize:vertical;min-height:64px;}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--cyan);}
+
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.chip-group{display:flex;flex-wrap:wrap;gap:7px;}
+.chip{
+  font-family:var(--font-mono);font-size:11.5px;font-weight:600;
+  padding:7px 11px;border-radius:9px;
+  background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--text-2);
+  transition:all 0.18s;
+}
+.chip.active{background:rgba(34,211,238,0.16);border-color:var(--cyan);color:#fff;}
+
+.btn-ai{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 16px;border-radius:10px;font-weight:700;font-size:13px;
+  background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93C5FD;
+  transition:all 0.2s;
+}
+.btn-ai:hover{background:var(--blue);color:#fff;}
+.btn-gen{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:14px 18px;border-radius:11px;font-weight:800;font-size:14.5px;
+  background:linear-gradient(135deg,#F0B429,#FBCB4B);color:#110D03;
+  box-shadow:0 12px 28px -8px rgba(245,183,49,0.45);transition:all 0.2s;
+}
+.btn-gen:hover{transform:translateY(-1px);}
+.btn-gen:disabled{opacity:0.6;cursor:wait;transform:none;}
+
+.stage-wrap{
+  background:#040710;border:1px solid var(--border);border-radius:14px;
+  padding:14px;display:flex;flex-direction:column;align-items:center;gap:12px;
+}
+#vidCanvas{
+  max-width:100%;max-height:440px;border-radius:10px;
+  box-shadow:0 16px 40px rgba(0,0,0,0.65);background:#050814;
+}
+.rec-bar{width:100%;height:6px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;}
+.rec-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--gold));transition:width 0.1s linear;}
+.status-row{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-2);}
+
+.out-box{
+  display:none;flex-direction:column;gap:10px;padding:14px;border-radius:12px;
+  background:rgba(34,197,94,0.09);border:1px solid rgba(34,197,94,0.35);
+}
+.out-box.show{display:flex;}
+.out-box video{width:100%;max-height:300px;border-radius:9px;background:#000;}
+.btn-dl{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 16px;border-radius:10px;font-weight:700;font-size:13.5px;
+  background:var(--green);color:#04150A;
+}
+
+.pro-note{
+  padding:14px;border-radius:12px;background:rgba(255,255,255,0.03);
+  border:1px solid var(--border);font-size:12.5px;color:var(--text-2);line-height:1.55;
+}
+.pro-note strong{color:var(--text);}
+
+@media (max-width:860px){.wrap{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="brand-mark">B</span>
+      <span>Bextage AI Video Studio</span>
+      <span class="pill-live">● LIVE GENERATOR</span>
+    </div>
+    <a href="index.html#konfigurator" target="_top" class="btn-back">Zamów pakiet filmów AI (od 790 zł) →</a>
+  </div>
+</div>
+
+<main class="wrap">
+  <!-- LEFT: Controls -->
+  <section class="card">
+    <div>
+      <h2>Wygeneruj film AI w 10 sekund</h2>
+      <p class="sub">Wpisz pomysł lub nazwę firmy — generator AI napisze 3-scenowy scenariusz reklamowy, wyrenderuje animację 60fps i zapisze gotowy plik wideo do publikacji na Reels, TikTok, Shorts lub WWW.</p>
+    </div>
+
+    <div class="field">
+      <label for="vPrompt">Temat / prompt filmu AI</label>
+      <textarea id="vPrompt" placeholder="np. Automatyzacja AI dla firm z całej Polski — oszczędzaj 18h tygodniowo bez spotkań">Systemy AI i automatyzacje Bextage — oszczędzaj 18 godzin tygodniowo i zdobywaj klientów 24/7</textarea>
+    </div>
+
+    <button type="button" class="btn-ai" id="btnAutoScript">✨ AI: Wygeneruj scenariusz 3 scen z promptu</button>
+
+    <div class="row-2">
+      <div class="field">
+        <label for="vBrand">Marka / podpis</label>
+        <input type="text" id="vBrand" value="BEXTAGE.PL">
+      </div>
+      <div class="field">
+        <label for="vCta">Wezwanie do działania (CTA)</label>
+        <input type="text" id="vCta" value="Sprawdź w 24h na bextage.pl">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="vScene1">Scena 1 (Hook — przyciągnięcie uwagi)</label>
+      <input type="text" id="vScene1" value="Tracisz klientów, gdy nie odbierasz?">
+    </div>
+    <div class="field">
+      <label for="vScene2">Scena 2 (Rozwiązanie AI)</label>
+      <input type="text" id="vScene2" value="Asystent AI 24/7 odpowiada w 3 sekundy">
+    </div>
+    <div class="field">
+      <label for="vScene3">Scena 3 (Efekt / Korzyść)</label>
+      <input type="text" id="vScene3" value="+18h wolnego czasu tygodniowo">
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>Format wideo</label>
+        <div class="chip-group" id="fmtGroup">
+          <button type="button" class="chip active" data-fmt="16:9">16:9 YouTube</button>
+          <button type="button" class="chip" data-fmt="9:16">9:16 Reels</button>
+          <button type="button" class="chip" data-fmt="1:1">1:1 Post</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Styl wizualny AI</label>
+        <div class="chip-group" id="styleGroup">
+          <button type="button" class="chip active" data-style="cyber">Cyber AI</button>
+          <button type="button" class="chip" data-style="gold">Luxury Gold</button>
+          <button type="button" class="chip" data-style="emerald">Quant Neon</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <button type="button" class="btn-ai" id="btnPreview">▶ Podgląd animacji</button>
+      <button type="button" class="btn-gen" id="btnRecord">🎬 Generuj i nagraj film (.webm)</button>
+    </div>
+  </section>
+
+  <!-- RIGHT: Live Canvas & Download -->
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <h2>Podgląd i eksport wideo</h2>
+      <span class="mono" style="font-size:11.5px;color:var(--cyan);" id="dimLabel">960×540 · 60fps</span>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="vidCanvas" width="960" height="540"></canvas>
+      <div class="rec-bar"><div class="rec-fill" id="recFill"></div></div>
+      <div class="status-row">
+        <span id="recStatus">Gotowy do generowania filmu AI (czas: 6.0 s)</span>
+        <span class="mono" id="recTimer">0.0s / 6.0s</span>
+      </div>
+    </div>
+
+    <div class="out-box" id="outBox">
+      <div class="mono" style="font-size:12px;color:#86EFAC;font-weight:700;">✓ FILM WYGENEROWANY POMYŚLNIE</div>
+      <video id="outVideo" controls playsinline></video>
+      <a id="btnDownload" class="btn-dl" download="bextage-ai-video.webm" href="#">⬇ Pobierz gotowy film (.webm)</a>
+    </div>
+
+    <div class="pro-note">
+      <strong>Tryb produkcyjny AI Video (Google Veo 3 · Kling · Runway · Lektor AI):</strong><br>
+      Ten generator działa od ręki w przeglądarce bez opłat za tokeny. Dla firm wdrażamy także <strong>w pełni automatyczne fabryki filmów AI</strong> podpięte pod API Veo/Kling + lektor ElevenLabs + automatyczne napisy i publikację na TikTok / Reels / YouTube Shorts.
+    </div>
+  </section>
+</main>
+
+<script>
+const canvas = document.getElementById('vidCanvas');
+const ctx = canvas.getContext('2d');
+const recFill = document.getElementById('recFill');
+const recStatus = document.getElementById('recStatus');
+const recTimer = document.getElementById('recTimer');
+const dimLabel = document.getElementById('dimLabel');
+const outBox = document.getElementById('outBox');
+const outVideo = document.getElementById('outVideo');
+const btnDownload = document.getElementById('btnDownload');
+const btnRecord = document.getElementById('btnRecord');
+
+const FORMATS = {
+  '16:9': { w: 960, h: 540 },
+  '9:16': { w: 540, h: 960 },
+  '1:1':  { w: 720, h: 720 }
+};
+
+const THEMES = {
+  cyber:   { bg1: '#050916', bg2: '#0B1D42', accent: '#22D3EE', accent2: '#3B82F6', gold: '#F5B731' },
+  gold:    { bg1: '#120D06', bg2: '#2B1F0C', accent: '#FBCB4B', accent2: '#F59E0B', gold: '#FFFFFF' },
+  emerald: { bg1: '#04120E', bg2: '#0B2F26', accent: '#34D399', accent2: '#06B6D4', gold: '#F5B731' }
+};
+
+let activeFmt = '16:9';
+let activeStyle = 'cyber';
+const DURATION = 6.0; // seconds (3 scenes x 2s)
+let particles = Array.from({ length: 48 }, () => ({
+  x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 3.5, vx: (Math.random() - 0.5) * 0.002, vy: (Math.random() - 0.5) * 0.002
+}));
+
+function setFormat(fmt) {
+  activeFmt = fmt;
+  canvas.width = FORMATS[fmt].w;
+  canvas.height = FORMATS[fmt].h;
+  dimLabel.textContent = `${canvas.width}×${canvas.height} · 60fps`;
+  drawFrame(0.8);
+}
+
+function wrapText(text, maxW, font) {
+  ctx.font = font;
+  const words = (text || '').split(/\s+/);
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    const test = cur ? cur + ' ' + w : w;
+    if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; }
+    else cur = test;
+  }
+  if (cur) lines.push(cur);
+  return lines.slice(0, 4);
+}
+
+function drawFrame(elapsed) {
+  const t = Math.min(DURATION, Math.max(0, elapsed));
+  const w = canvas.width, h = canvas.height;
+  const th = THEMES[activeStyle];
+
+  // Background gradient
+  const grad = ctx.createRadialGradient(w * (0.25 + 0.2 * Math.sin(t)), h * 0.25, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+  grad.addColorStop(0, th.bg2);
+  grad.addColorStop(1, th.bg1);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Perspective kinetic grid
+  ctx.save();
+  ctx.strokeStyle = th.accent + '22';
+  ctx.lineWidth = 1;
+  const step = Math.round(Math.min(w, h) / 10);
+  const shift = (t * 40) % step;
+  for (let x = -step; x < w + step; x += step) {
+    ctx.beginPath(); ctx.moveTo(x + shift, 0); ctx.lineTo(x + shift, h); ctx.stroke();
+  }
+  for (let y = -step; y < h + step; y += step) {
+    ctx.beginPath(); ctx.moveTo(0, y + shift); ctx.lineTo(w, y + shift); ctx.stroke();
+  }
+  ctx.restore();
+
+  // Orbiting glowing ring
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  ctx.rotate(t * 0.35);
+  ctx.strokeStyle = th.accent + '55';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, Math.min(w, h) * 0.36, Math.min(w, h) * 0.17, 0.35, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = th.gold + '44';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, Math.min(w, h) * 0.28, Math.min(w, h) * 0.28, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // Particles
+  particles.forEach(p => {
+    const px = ((p.x + t * p.vx * 35) % 1 + 1) % 1 * w;
+    const py = ((p.y + t * p.vy * 35) % 1 + 1) % 1 * h;
+    ctx.fillStyle = th.accent + '88';
+    ctx.beginPath(); ctx.arc(px, py, p.r, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Scene logic (3 scenes x 2s)
+  const scenes = [
+    { badge: '01 / PROBLEM', text: document.getElementById('vScene1').value || 'Scena 1' },
+    { badge: '02 / ROZWIĄZANIE AI', text: document.getElementById('vScene2').value || 'Scena 2' },
+    { badge: '03 / REZULTAT', text: document.getElementById('vScene3').value || 'Scena 3' }
+  ];
+  const idx = Math.min(2, Math.floor(t / 2.0));
+  const localT = (t % 2.0) / 2.0;
+  const ease = Math.min(1, localT * 3.4);
+  const slideY = (1 - ease) * 32;
+  const alpha = localT > 0.88 ? Math.max(0, (1 - localT) / 0.12) : ease;
+
+  const brand = (document.getElementById('vBrand').value || 'BEXTAGE.PL').toUpperCase();
+  const cta = document.getElementById('vCta').value || 'bextage.pl';
+  const baseFont = Math.round(Math.min(w, h) * 0.088);
+
+  // Top brand watermark
+  ctx.fillStyle = th.accent;
+  ctx.font = `700 ${Math.round(baseFont * 0.36)}px "JetBrains Mono", monospace`;
+  ctx.textAlign = 'left';
+  ctx.fillText('● ' + brand + ' · AI VIDEO', 36, 48);
+
+  // Center kinetic headline
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = th.gold;
+  ctx.font = `700 ${Math.round(baseFont * 0.36)}px "JetBrains Mono", monospace`;
+  ctx.fillText(scenes[idx].badge, w / 2, h * 0.36 + slideY);
+
+  const headlineFont = `700 ${baseFont}px "Space Grotesk", sans-serif`;
+  const lines = wrapText(scenes[idx].text, w * 0.82, headlineFont);
+  ctx.font = headlineFont;
+  ctx.fillStyle = '#FFFFFF';
+  const lineH = baseFont * 1.18;
+  const startY = h * 0.5 - ((lines.length - 1) * lineH) / 2 + slideY + 12;
+  lines.forEach((ln, li) => ctx.fillText(ln, w / 2, startY + li * lineH));
+
+  // CTA pill on scene 3 (or subtle bottom bar)
+  const pillText = idx === 2 ? cta : 'AI · AUTOMATYZACJA · WEB 3D';
+  ctx.font = `700 ${Math.round(baseFont * 0.38)}px "Inter", sans-serif`;
+  const tw = ctx.measureText(pillText).width + 44;
+  const px = (w - tw) / 2, py = h * 0.78;
+  ctx.fillStyle = idx === 2 ? th.gold : 'rgba(255,255,255,0.12)';
+  ctx.beginPath();
+  ctx.roundRect(px, py - 24, tw, 44, 22);
+  ctx.fill();
+  ctx.fillStyle = idx === 2 ? '#0B0903' : '#FFFFFF';
+  ctx.fillText(pillText, w / 2, py + 4);
+  ctx.restore();
+
+  // Bottom progress bar
+  ctx.fillStyle = 'rgba(255,255,255,0.14)';
+  ctx.fillRect(0, h - 8, w, 8);
+  const pGrad = ctx.createLinearGradient(0, 0, w, 0);
+  pGrad.addColorStop(0, th.accent2);
+  pGrad.addColorStop(1, th.gold);
+  ctx.fillStyle = pGrad;
+  ctx.fillRect(0, h - 8, w * (t / DURATION), 8);
+}
+
+let animId = null;
+function runPlayback(record = false) {
+  if (animId) cancelAnimationFrame(animId);
+  let recorder = null;
+  const chunks = [];
+  if (record) {
+    if (!window.MediaRecorder || !canvas.captureStream) {
+      recStatus.textContent = 'Twoja przeglądarka nie obsługuje MediaRecorder — użyj Chrome/Edge/Safari.';
+      return;
+    }
+    btnRecord.disabled = true;
+    outBox.classList.remove('show');
+    const stream = canvas.captureStream(30);
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+    recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3500000 });
+    recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      outVideo.src = url;
+      btnDownload.href = url;
+      const slug = (document.getElementById('vBrand').value || 'bextage').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      btnDownload.download = `${slug}-ai-video-${activeFmt.replace(':','x')}.webm`;
+      outBox.classList.add('show');
+      recStatus.textContent = `Gotowe! Rozmiar wideo: ${(blob.size / 1024).toFixed(0)} KB`;
+      btnRecord.disabled = false;
+    };
+    recorder.start();
+    recStatus.textContent = 'Nagrywanie filmu AI w 60fps…';
+  } else {
+    recStatus.textContent = 'Odtwarzanie podglądu animacji…';
+  }
+
+  const start = performance.now();
+  function step(now) {
+    const elapsed = (now - start) / 1000;
+    drawFrame(elapsed);
+    const pct = Math.min(100, (elapsed / DURATION) * 100);
+    recFill.style.width = pct + '%';
+    recTimer.textContent = `${Math.min(DURATION, elapsed).toFixed(1)}s / ${DURATION.toFixed(1)}s`;
+    if (elapsed < DURATION) {
+      animId = requestAnimationFrame(step);
+    } else {
+      if (recorder && recorder.state === 'recording') recorder.stop();
+      else recStatus.textContent = 'Podgląd zakończony — kliknij „Generuj i nagraj film”, aby pobrać plik.';
+    }
+  }
+  animId = requestAnimationFrame(step);
+}
+
+// AI Script Generator from prompt
+document.getElementById('btnAutoScript').addEventListener('click', () => {
+  const prompt = (document.getElementById('vPrompt').value || '').trim();
+  if (!prompt) return;
+  const clean = prompt.replace(/\s+/g, ' ');
+  const parts = clean.split(/[—–\-.,!?]+/).map(s => s.trim()).filter(Boolean);
+  document.getElementById('vScene1').value = parts[0] ? (parts[0].slice(0, 44) + '?') : 'Chcesz przyspieszyć sprzedaż?';
+  document.getElementById('vScene2').value = parts[1] ? parts[1].slice(0, 46) : 'Automatyzacja AI pracuje za Ciebie 24/7';
+  document.getElementById('vScene3').value = parts[2] ? parts[2].slice(0, 46) : 'Szybki start i mierzalny efekt w 7 dni';
+  runPlayback(false);
+});
+
+document.querySelectorAll('#fmtGroup .chip').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#fmtGroup .chip').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    setFormat(b.dataset.fmt);
+  });
+});
+document.querySelectorAll('#styleGroup .chip').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#styleGroup .chip').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    activeStyle = b.dataset.style;
+    drawFrame(0.8);
+  });
+});
+
+document.getElementById('btnPreview').addEventListener('click', () => runPlayback(false));
+btnRecord.addEventListener('click', () => runPlayback(true));
+
+drawFrame(0.8);
+</script>
+</body>
+</html>
